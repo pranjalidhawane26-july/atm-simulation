@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ATM Machine</title>
+
+    <style>
+        body {
+            background: #1a1a1a;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .atm {
+            background: #2c2c2c;
+            padding: 20px;
+            width: 350px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px black;
+            text-align: center;
+            color: white;
+        }
+
+        input, select {
+            width: 80%;
+            padding: 10px;
+            margin: 8px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        .btn {
+            width: 130px;
+            padding: 12px;
+            margin: 5px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        #atm {
+            display: none;
+        }
+
+        .screen {
+            background: black;
+            color: #00ffcc;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        #funBox {
+            display: none;
+            text-align: center;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="atm" id="login">
+    <h2>🏦 ATM Machine</h2>
+
+    <select id="bank">
+        <option>SBI</option>
+        <option>HDFC</option>
+        <option>ICICI</option>
+    </select>
+
+    <input type="text" id="acc" placeholder="Account Number">
+    <input type="password" id="pin" placeholder="PIN">
+
+    <br>
+    <button class="btn" onclick="login()">Login</button>
+</div>
+
+<!-- ATM DASHBOARD -->
+<div class="atm" id="atm">
+    <h2>ATM Dashboard</h2>
+
+    <div class="screen" id="bal">Balance: </div>
+
+    <button class="btn" onclick="deposit()">Deposit</button>
+    <button class="btn" onclick="withdraw()">Withdraw</button><br>
+
+    <button class="btn" onclick="transfer()">Transfer</button>
+    <button class="btn" onclick="logout()">Exit</button>
+</div>
+
+<!-- FUN MESSAGE BOX -->
+<div id="funBox">
+    <h2 id="funText"></h2>
+</div>
+
+<script>
+
+let users = [
+    {acc:101, name:"Pranjali", pin:1234, balance:5000},
+    {acc:102, name:"Rahul", pin:1111, balance:3000},
+    {acc:103, name:"Sneha", pin:2222, balance:7000}
+];
+
+let currentUser = null;
+
+// FUN MESSAGE FUNCTION
+function showFunny(message){
+
+    document.getElementById("atm").style.display = "none";
+
+    let box = document.getElementById("funBox");
+    let text = document.getElementById("funText");
+
+    text.innerText = message;
+    box.style.display = "block";
+
+    setTimeout(() => {
+        box.style.display = "none";
+        document.getElementById("atm").style.display = "block";
+    }, 2000);
+}
+
+// LOGIN
+function login(){
+
+    let bank = document.getElementById("bank").value;
+    let acc = document.getElementById("acc").value;
+    let pin = document.getElementById("pin").value;
+
+    currentUser = users.find(u => u.acc == acc && u.pin == pin);
+
+    if(currentUser){
+        document.getElementById("login").style.display="none";
+        document.getElementById("atm").style.display="block";
+
+        updateBalance();
+
+        alert("Welcome " + currentUser.name + " to " + bank + " ATM");
+    } else {
+        alert("Invalid Account or PIN 😅");
+    }
+}
+
+// UPDATE BALANCE
+function updateBalance(){
+    document.getElementById("bal").innerText =
+        "Balance: ₹" + currentUser.balance;
+}
+
+// DEPOSIT
+function deposit(){
+    let amt = parseInt(prompt("Enter amount"));
+
+    if(amt > 0){
+        currentUser.balance += amt;
+        updateBalance();
+
+        showFunny("💸 Paisa aa gaya! Rich feeling aa rahi hai 😎");
+    } else {
+        alert("Invalid Amount 😅");
+    }
+}
+
+// WITHDRAW
+function withdraw(){
+    let amt = parseInt(prompt("Enter amount"));
+
+    if(currentUser.balance >= amt){
+        currentUser.balance -= amt;
+        updateBalance();
+
+        showFunny("💔 Paisa gaya... thoda dukh hua 😭");
+    } else {
+        alert("🚫 Gareeb mode activated! Balance kam hai 😂");
+    }
+}
+
+// TRANSFER
+function transfer(){
+
+    let receiverAcc = prompt("Enter receiver account:");
+    let amt = parseInt(prompt("Enter amount"));
+
+    let receiver = users.find(u => u.acc == receiverAcc);
+
+    if(receiver){
+        if(currentUser.balance >= amt){
+
+            currentUser.balance -= amt;
+            receiver.balance += amt;
+
+            updateBalance();
+
+            showFunny("📤 Paisa transfer ho gaya! Ab party unki 😏");
+
+        } else {
+            alert("Insufficient Balance 😅");
+        }
+
+    } else {
+        alert("Receiver not found 😅");
+    }
+}
+
+// LOGOUT
+function logout(){
+    showFunny("👋 Bye! ATM bhi thak gaya 😴");
+
+    setTimeout(() => {
+        location.reload();
+    }, 2000);
+}
+
+</script>
+
+</body>
+</html>
